@@ -1,4 +1,3 @@
-
 name: Build I wich U Sandwich Order APK
 
 on:
@@ -9,7 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -48,21 +46,27 @@ jobs:
           include ':app'
           EOF
 
-          echo "plugins { id 'com.android.application' version '8.7.3' apply false }" > build.gradle
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+          }
+          EOF
 
           cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
           }
+
           android {
               namespace 'com.iwichu.order'
               compileSdk 35
+
               defaultConfig {
                   applicationId 'com.iwichu.order'
                   minSdk 23
                   targetSdk 35
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode 2
+                  versionName '2.0'
               }
           }
           EOF
@@ -71,14 +75,15 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
-                  android:label="I wich U Sandwich Order"
-                  android:allowBackup="true">
+                  android:label="I wich U"
+                  android:allowBackup="true"
+                  android:supportsRtl="true">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
                       <intent-filter>
-                          <action android:name="android.intent.action.MAIN"/>
-                          <category android:name="android.intent.category.LAUNCHER"/>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
               </application>
@@ -88,185 +93,267 @@ jobs:
           cat > app/src/main/java/com/iwichu/order/MainActivity.java <<'EOF'
           package com.iwichu.order;
 
-          import android.app.*;
-          import android.os.*;
+          import android.app.Activity;
+          import android.app.AlertDialog;
+          import android.os.Bundle;
           import android.graphics.Color;
-          import android.view.*;
+          import android.graphics.Typeface;
+          import android.view.View;
           import android.widget.*;
-          import android.content.*;
-          import org.json.*;
+          import android.text.InputType;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.text.SimpleDateFormat;
+          import java.util.Date;
+          import java.util.Locale;
 
           public class MainActivity extends Activity {
-              LinearLayout list;
-              EditText customer, quantity;
-              Spinner menu;
-              JSONArray orders = new JSONArray();
-              String[] items = {
-                  "ปูอัดสลัดไข่",
-                  "ไส้กรอกสลัดไข่",
-                  "ยำสาหร่ายปูอัดไข่กุ้ง"
-              };
+              private LinearLayout orderList;
+              private EditText customerInput, menuInput, priceInput, quantityInput;
+              private JSONArray orders = new JSONArray();
+              private final int ink = Color.rgb(63, 53, 45);
+              private final int green = Color.rgb(48, 112, 75);
+              private final int paper = Color.rgb(248, 246, 242);
 
-              public void onCreate(Bundle b) {
-                  super.onCreate(b);
-                  getWindow().setStatusBarColor(Color.rgb(30,30,30));
-                  getWindow().setNavigationBarColor(Color.BLACK);
+              @Override
+              public void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  getWindow().setStatusBarColor(Color.rgb(248, 246, 242));
+                  getWindow().setNavigationBarColor(Color.rgb(48, 48, 48));
+                  getWindow().getDecorView().setSystemUiVisibility(
+                      View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                  );
 
-                  String saved = getPreferences(0).getString("orders","[]");
-                  try { orders = new JSONArray(saved); } catch(Exception e) {}
+                  String saved = getPreferences(0).getString("orders", "[]");
+                  try { orders = new JSONArray(saved); } catch (Exception ignored) {}
 
                   LinearLayout page = new LinearLayout(this);
-                  page.setOrientation(1);
-                  page.setPadding(18,18,18,18);
-                  page.setBackgroundColor(Color.rgb(248,246,242));
+                  page.setOrientation(LinearLayout.VERTICAL);
+                  page.setPadding(dp(16), dp(16), dp(16), dp(24));
+                  page.setBackgroundColor(paper);
 
                   TextView title = new TextView(this);
-                  title.setText("I wich U ❤️\nระบบรับออเดอร์แซนด์วิช");
+                  title.setText("I wich U ❤️\nระบบจัดการร้านแซนด์วิช");
                   title.setTextSize(25);
-                  title.setTextColor(Color.rgb(70,55,45));
-                  title.setPadding(0,10,0,20);
+                  title.setTypeface(null, Typeface.BOLD);
+                  title.setTextColor(ink);
+                  title.setPadding(0, dp(8), 0, dp(18));
                   page.addView(title);
 
-                  customer = new EditText(this);
-                  customer.setHint("ชื่อลูกค้า");
-                  page.addView(customer);
+                  TextView sub = new TextView(this);
+                  sub.setText("เพิ่มออเดอร์");
+                  sub.setTextSize(20);
+                  sub.setTypeface(null, Typeface.BOLD);
+                  sub.setTextColor(ink);
+                  page.addView(sub);
 
-                  menu = new Spinner(this);
-                  menu.setAdapter(new ArrayAdapter<String>(
-                      this, android.R.layout.simple_spinner_dropdown_item, items));
-                  page.addView(menu);
+                  customerInput = field("ชื่อลูกค้า");
+                  page.addView(customerInput);
 
-                  quantity = new EditText(this);
-                  quantity.setHint("จำนวนชิ้น");
-                  quantity.setInputType(2);
-                  quantity.setText("1");
-                  page.addView(quantity);
+                  menuInput = field("พิมพ์ชื่อเมนู เช่น เมนูพิเศษ");
+                  page.addView(menuInput);
 
-                  Button add = new Button(this);
-                  add.setText("＋ เพิ่มรายการออเดอร์");
-                  page.addView(add);
+                  priceInput = field("ราคาต่อชิ้น (บาท)");
+                  priceInput.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+                  priceInput.setText("35");
+                  page.addView(priceInput);
 
-                  TextView heading = new TextView(this);
-                  heading.setText("รายการสั่งซื้อ");
-                  heading.setTextSize(21);
-                  heading.setTextColor(Color.BLACK);
-                  heading.setPadding(0,25,0,10);
-                  page.addView(heading);
+                  quantityInput = field("จำนวนชิ้น");
+                  quantityInput.setInputType(InputType.TYPE_CLASS_NUMBER);
+                  quantityInput.setText("1");
+                  page.addView(quantityInput);
 
-                  list = new LinearLayout(this);
-                  list.setOrientation(1);
-                  page.addView(list);
+                  Button addButton = button("＋ เพิ่มรายการออเดอร์");
+                  addButton.setTextColor(Color.WHITE);
+                  addButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));
+                  page.addView(addButton);
+                  addButton.setOnClickListener(v -> addOrder());
+
+                  TextView historyTitle = new TextView(this);
+                  historyTitle.setText("รายการสั่งซื้อ");
+                  historyTitle.setTextSize(21);
+                  historyTitle.setTypeface(null, Typeface.BOLD);
+                  historyTitle.setTextColor(ink);
+                  historyTitle.setPadding(0, dp(24), 0, dp(8));
+                  page.addView(historyTitle);
+
+                  TextView note = new TextView(this);
+                  note.setText("แตะปุ่มสถานะเพื่อเปลี่ยนเป็นส่งแล้วหรือจ่ายแล้ว");
+                  note.setTextSize(12);
+                  note.setTextColor(Color.GRAY);
+                  page.addView(note);
+
+                  orderList = new LinearLayout(this);
+                  orderList.setOrientation(LinearLayout.VERTICAL);
+                  page.addView(orderList);
 
                   ScrollView scroll = new ScrollView(this);
+                  scroll.setFillViewport(true);
                   scroll.addView(page);
                   setContentView(scroll);
 
-                  add.setOnClickListener(v -> addOrder());
-                  render();
+                  renderOrders();
               }
 
-              void addOrder() {
-                  String name = customer.getText().toString().trim();
-                  int q;
-                  try { q = Integer.parseInt(quantity.getText().toString()); }
-                  catch(Exception e) { q = 0; }
+              private int dp(int value) {
+                  return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
+              }
 
-                  if(name.isEmpty() || q < 1) {
-                      Toast.makeText(this,"กรอกชื่อลูกค้าและจำนวนให้ถูกต้อง",0).show();
+              private EditText field(String hint) {
+                  EditText input = new EditText(this);
+                  input.setHint(hint);
+                  input.setTextSize(16);
+                  input.setSingleLine(true);
+                  input.setPadding(dp(8), dp(8), dp(8), dp(8));
+                  return input;
+              }
+
+              private Button button(String label) {
+                  Button b = new Button(this);
+                  b.setText(label);
+                  b.setTextSize(14);
+                  return b;
+              }
+
+              private String today() {
+                  return new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+              }
+
+              private void addOrder() {
+                  String customer = customerInput.getText().toString().trim();
+                  String menuName = menuInput.getText().toString().trim();
+                  int qty, price;
+                  try { qty = Integer.parseInt(quantityInput.getText().toString().trim()); }
+                  catch (Exception e) { qty = 0; }
+                  try { price = Integer.parseInt(priceInput.getText().toString().trim()); }
+                  catch (Exception e) { price = 0; }
+
+                  if (customer.isEmpty() || menuName.isEmpty() || qty < 1 || price < 1) {
+                      Toast.makeText(this, "กรุณากรอกชื่อลูกค้า เมนู ราคา และจำนวนให้ถูกต้อง", Toast.LENGTH_LONG).show();
                       return;
                   }
 
                   try {
-                      JSONObject o = new JSONObject();
-                      o.put("name",name);
-                      o.put("item",items[menu.getSelectedItemPosition()]);
-                      o.put("qty",q);
-                      o.put("total",q*35);
-                      o.put("sent",false);
-                      o.put("paid",false);
-                      orders.put(o);
-                      save();
-                      customer.setText("");
-                      quantity.setText("1");
-                      render();
-                  } catch(Exception e) {}
+                      JSONObject order = new JSONObject();
+                      order.put("customer", customer);
+                      order.put("menu", menuName);
+                      order.put("price", price);
+                      order.put("qty", qty);
+                      order.put("total", price * qty);
+                      order.put("date", today());
+                      order.put("sent", false);
+                      order.put("paid", false);
+                      orders.put(order);
+                      saveOrders();
+
+                      customerInput.setText("");
+                      menuInput.setText("");
+                      priceInput.setText("35");
+                      quantityInput.setText("1");
+                      renderOrders();
+                      Toast.makeText(this, "เพิ่มออเดอร์แล้ว", Toast.LENGTH_SHORT).show();
+                  } catch (Exception e) {
+                      Toast.makeText(this, "บันทึกไม่สำเร็จ", Toast.LENGTH_SHORT).show();
+                  }
               }
 
-              void save() {
-                  getPreferences(0).edit().putString("orders",orders.toString()).apply();
+              private void saveOrders() {
+                  getPreferences(0).edit().putString("orders", orders.toString()).apply();
               }
 
-              void render() {
-                  list.removeAllViews();
-                  int sum = 0;
+              private void renderOrders() {
+                  orderList.removeAllViews();
+                  int totalSales = 0;
+                  int paidTotal = 0;
+                  int unpaidTotal = 0;
+                  int todayTotal = 0;
 
-                  for(int i=0;i<orders.length();i++) {
+                  for (int i = 0; i < orders.length(); i++) {
                       final int index = i;
-                      JSONObject o = orders.optJSONObject(i);
-                      if(o == null) continue;
-                      sum += o.optInt("total");
+                      JSONObject order = orders.optJSONObject(i);
+                      if (order == null) continue;
+
+                      int total = order.optInt("total");
+                      totalSales += total;
+                      if (order.optBoolean("paid")) paidTotal += total;
+                      else unpaidTotal += total;
+                      if (today().equals(order.optString("date"))) todayTotal += total;
 
                       LinearLayout card = new LinearLayout(this);
-                      card.setOrientation(1);
-                      card.setPadding(14,12,14,12);
+                      card.setOrientation(LinearLayout.VERTICAL);
+                      card.setPadding(dp(12), dp(10), dp(12), dp(10));
                       card.setBackgroundColor(Color.WHITE);
+                      LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                      );
+                      cardParams.setMargins(0, dp(8), 0, dp(8));
+                      card.setLayoutParams(cardParams);
 
                       TextView detail = new TextView(this);
                       detail.setText(
-                          "ลูกค้า: "+o.optString("name")+
-                          "\nเมนู: "+o.optString("item")+
-                          "\nจำนวน: "+o.optInt("qty")+
-                          " ชิ้น\nยอดรวม: "+o.optInt("total")+" บาท"
+                          "ลูกค้า: " + order.optString("customer") +
+                          "\nเมนู: " + order.optString("menu") +
+                          "\nราคา: " + order.optInt("price") + " บาท/ชิ้น" +
+                          "\nจำนวน: " + order.optInt("qty") + " ชิ้น" +
+                          "\nยอดรวม: " + total + " บาท" +
+                          "\nวันที่: " + order.optString("date")
                       );
                       detail.setTextSize(16);
                       detail.setTextColor(Color.BLACK);
                       card.addView(detail);
 
-                      Button sent = new Button(this);
-                      sent.setText(o.optBoolean("sent") ?
-                          "✓ ส่งสินค้าแล้ว" : "ยังไม่ส่งสินค้า");
-                      card.addView(sent);
-                      sent.setOnClickListener(v -> {
+                      Button sentButton = button(order.optBoolean("sent") ? "✓ ส่งสินค้าแล้ว" : "ยังไม่ส่งสินค้า");
+                      sentButton.setOnClickListener(v -> {
                           try {
-                              o.put("sent",!o.optBoolean("sent"));
-                              save(); render();
-                          } catch(Exception e) {}
+                              order.put("sent", !order.optBoolean("sent"));
+                              saveOrders();
+                              renderOrders();
+                          } catch (Exception ignored) {}
                       });
+                      card.addView(sentButton);
 
-                      Button paid = new Button(this);
-                      paid.setText(o.optBoolean("paid") ?
-                          "✓ จ่ายเงินแล้ว" : "ยังไม่จ่ายเงิน");
-                      card.addView(paid);
-                      paid.setOnClickListener(v -> {
+                      Button paidButton = button(order.optBoolean("paid") ? "✓ จ่ายเงินแล้ว" : "ยังไม่จ่ายเงิน");
+                      paidButton.setOnClickListener(v -> {
                           try {
-                              o.put("paid",!o.optBoolean("paid"));
-                              save(); render();
-                          } catch(Exception e) {}
+                              order.put("paid", !order.optBoolean("paid"));
+                              saveOrders();
+                              renderOrders();
+                          } catch (Exception ignored) {}
                       });
+                      card.addView(paidButton);
 
-                      Button delete = new Button(this);
-                      delete.setText("ลบรายการ");
-                      card.addView(delete);
-                      delete.setOnClickListener(v -> {
-                          JSONArray next = new JSONArray();
-                          for(int j=0;j<orders.length();j++)
-                              if(j!=index) next.put(orders.opt(j));
-                          orders = next;
-                          save(); render();
-                      });
+                      Button deleteButton = button("ลบรายการ");
+                      deleteButton.setOnClickListener(v -> new AlertDialog.Builder(this)
+                          .setTitle("ลบออเดอร์")
+                          .setMessage("ต้องการลบรายการนี้หรือไม่?")
+                          .setNegativeButton("ยกเลิก", null)
+                          .setPositiveButton("ลบ", (dialog, which) -> {
+                              JSONArray updated = new JSONArray();
+                              for (int j = 0; j < orders.length(); j++) {
+                                  if (j != index) updated.put(orders.opt(j));
+                              }
+                              orders = updated;
+                              saveOrders();
+                              renderOrders();
+                          }).show());
+                      card.addView(deleteButton);
 
-                      list.addView(card);
-                      View gap = new View(this);
-                      gap.setLayoutParams(new LinearLayout.LayoutParams(1,16));
-                      list.addView(gap);
+                      orderList.addView(card);
                   }
 
-                  TextView total = new TextView(this);
-                  total.setText("ยอดขายรวม: "+sum+" บาท");
-                  total.setTextSize(21);
-                  total.setTextColor(Color.rgb(40,110,65));
-                  total.setPadding(0,15,0,20);
-                  list.addView(total);
+                  TextView summary = new TextView(this);
+                  summary.setText(
+                      "สรุปยอดขาย\n" +
+                      "ยอดขายวันนี้: " + todayTotal + " บาท\n" +
+                      "ยอดขายสะสม: " + totalSales + " บาท\n" +
+                      "รับเงินแล้ว: " + paidTotal + " บาท\n" +
+                      "ยอดค้างชำระ: " + unpaidTotal + " บาท"
+                  );
+                  summary.setTextSize(18);
+                  summary.setTypeface(null, Typeface.BOLD);
+                  summary.setTextColor(green);
+                  summary.setPadding(0, dp(16), 0, dp(16));
+                  orderList.addView(summary);
               }
           }
           EOF
@@ -277,5 +364,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: I-wich-U-Sandwich-Order-APK
+          name: I-wich-U-Sandwich-Order-APK-v2
           path: app/build/outputs/apk/debug/app-debug.apk
