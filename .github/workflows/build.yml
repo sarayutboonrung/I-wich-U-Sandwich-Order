@@ -1,0 +1,281 @@
+
+name: Build I wich U Sandwich Order APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Create Android project
+        run: |
+          mkdir -p app/src/main/java/com/iwichu/order
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "IwichU"
+          include ':app'
+          EOF
+
+          echo "plugins { id 'com.android.application' version '8.7.3' apply false }" > build.gradle
+
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.iwichu.order'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.iwichu.order'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:label="I wich U Sandwich Order"
+                  android:allowBackup="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/java/com/iwichu/order/MainActivity.java <<'EOF'
+          package com.iwichu.order;
+
+          import android.app.*;
+          import android.os.*;
+          import android.graphics.Color;
+          import android.view.*;
+          import android.widget.*;
+          import android.content.*;
+          import org.json.*;
+
+          public class MainActivity extends Activity {
+              LinearLayout list;
+              EditText customer, quantity;
+              Spinner menu;
+              JSONArray orders = new JSONArray();
+              String[] items = {
+                  "ปูอัดสลัดไข่",
+                  "ไส้กรอกสลัดไข่",
+                  "ยำสาหร่ายปูอัดไข่กุ้ง"
+              };
+
+              public void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  getWindow().setStatusBarColor(Color.rgb(30,30,30));
+                  getWindow().setNavigationBarColor(Color.BLACK);
+
+                  String saved = getPreferences(0).getString("orders","[]");
+                  try { orders = new JSONArray(saved); } catch(Exception e) {}
+
+                  LinearLayout page = new LinearLayout(this);
+                  page.setOrientation(1);
+                  page.setPadding(18,18,18,18);
+                  page.setBackgroundColor(Color.rgb(248,246,242));
+
+                  TextView title = new TextView(this);
+                  title.setText("I wich U ❤️\nระบบรับออเดอร์แซนด์วิช");
+                  title.setTextSize(25);
+                  title.setTextColor(Color.rgb(70,55,45));
+                  title.setPadding(0,10,0,20);
+                  page.addView(title);
+
+                  customer = new EditText(this);
+                  customer.setHint("ชื่อลูกค้า");
+                  page.addView(customer);
+
+                  menu = new Spinner(this);
+                  menu.setAdapter(new ArrayAdapter<String>(
+                      this, android.R.layout.simple_spinner_dropdown_item, items));
+                  page.addView(menu);
+
+                  quantity = new EditText(this);
+                  quantity.setHint("จำนวนชิ้น");
+                  quantity.setInputType(2);
+                  quantity.setText("1");
+                  page.addView(quantity);
+
+                  Button add = new Button(this);
+                  add.setText("＋ เพิ่มรายการออเดอร์");
+                  page.addView(add);
+
+                  TextView heading = new TextView(this);
+                  heading.setText("รายการสั่งซื้อ");
+                  heading.setTextSize(21);
+                  heading.setTextColor(Color.BLACK);
+                  heading.setPadding(0,25,0,10);
+                  page.addView(heading);
+
+                  list = new LinearLayout(this);
+                  list.setOrientation(1);
+                  page.addView(list);
+
+                  ScrollView scroll = new ScrollView(this);
+                  scroll.addView(page);
+                  setContentView(scroll);
+
+                  add.setOnClickListener(v -> addOrder());
+                  render();
+              }
+
+              void addOrder() {
+                  String name = customer.getText().toString().trim();
+                  int q;
+                  try { q = Integer.parseInt(quantity.getText().toString()); }
+                  catch(Exception e) { q = 0; }
+
+                  if(name.isEmpty() || q < 1) {
+                      Toast.makeText(this,"กรอกชื่อลูกค้าและจำนวนให้ถูกต้อง",0).show();
+                      return;
+                  }
+
+                  try {
+                      JSONObject o = new JSONObject();
+                      o.put("name",name);
+                      o.put("item",items[menu.getSelectedItemPosition()]);
+                      o.put("qty",q);
+                      o.put("total",q*35);
+                      o.put("sent",false);
+                      o.put("paid",false);
+                      orders.put(o);
+                      save();
+                      customer.setText("");
+                      quantity.setText("1");
+                      render();
+                  } catch(Exception e) {}
+              }
+
+              void save() {
+                  getPreferences(0).edit().putString("orders",orders.toString()).apply();
+              }
+
+              void render() {
+                  list.removeAllViews();
+                  int sum = 0;
+
+                  for(int i=0;i<orders.length();i++) {
+                      final int index = i;
+                      JSONObject o = orders.optJSONObject(i);
+                      if(o == null) continue;
+                      sum += o.optInt("total");
+
+                      LinearLayout card = new LinearLayout(this);
+                      card.setOrientation(1);
+                      card.setPadding(14,12,14,12);
+                      card.setBackgroundColor(Color.WHITE);
+
+                      TextView detail = new TextView(this);
+                      detail.setText(
+                          "ลูกค้า: "+o.optString("name")+
+                          "\nเมนู: "+o.optString("item")+
+                          "\nจำนวน: "+o.optInt("qty")+
+                          " ชิ้น\nยอดรวม: "+o.optInt("total")+" บาท"
+                      );
+                      detail.setTextSize(16);
+                      detail.setTextColor(Color.BLACK);
+                      card.addView(detail);
+
+                      Button sent = new Button(this);
+                      sent.setText(o.optBoolean("sent") ?
+                          "✓ ส่งสินค้าแล้ว" : "ยังไม่ส่งสินค้า");
+                      card.addView(sent);
+                      sent.setOnClickListener(v -> {
+                          try {
+                              o.put("sent",!o.optBoolean("sent"));
+                              save(); render();
+                          } catch(Exception e) {}
+                      });
+
+                      Button paid = new Button(this);
+                      paid.setText(o.optBoolean("paid") ?
+                          "✓ จ่ายเงินแล้ว" : "ยังไม่จ่ายเงิน");
+                      card.addView(paid);
+                      paid.setOnClickListener(v -> {
+                          try {
+                              o.put("paid",!o.optBoolean("paid"));
+                              save(); render();
+                          } catch(Exception e) {}
+                      });
+
+                      Button delete = new Button(this);
+                      delete.setText("ลบรายการ");
+                      card.addView(delete);
+                      delete.setOnClickListener(v -> {
+                          JSONArray next = new JSONArray();
+                          for(int j=0;j<orders.length();j++)
+                              if(j!=index) next.put(orders.opt(j));
+                          orders = next;
+                          save(); render();
+                      });
+
+                      list.addView(card);
+                      View gap = new View(this);
+                      gap.setLayoutParams(new LinearLayout.LayoutParams(1,16));
+                      list.addView(gap);
+                  }
+
+                  TextView total = new TextView(this);
+                  total.setText("ยอดขายรวม: "+sum+" บาท");
+                  total.setTextSize(21);
+                  total.setTextColor(Color.rgb(40,110,65));
+                  total.setPadding(0,15,0,20);
+                  list.addView(total);
+              }
+          }
+          EOF
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: I-wich-U-Sandwich-Order-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
