@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="I wich U">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>I wich U | จัดการออเดอร์</title>
+<style>
+:root{--bg:#f7f4ee;--paper:#fffefa;--ink:#292821;--muted:#817d72;--line:#e8e2d7;--accent:#68745b;--accent2:#e9eee4;--red:#a64e43;--gold:#a77a38}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:22px 18px 14px;max-width:760px;margin:auto}h1{font-family:Georgia,serif;font-size:30px;letter-spacing:.3px;margin:0}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:0 14px 34px}.tabs{display:flex;gap:7px;padding:5px;background:#eee9df;border-radius:14px;margin:8px 0 16px}.tabs button{flex:1;border:0;background:transparent;padding:11px 5px;border-radius:10px;color:var(--muted);font-weight:650;font-size:13px}.tabs button.active{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #0000000c}
+.panel{display:none}.panel.active{display:block}.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat small{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;margin-top:5px}.section-title{font-size:17px;font-weight:750;margin:17px 2px 10px}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px;font:inherit;color:var(--ink);min-width:0}input:focus,select:focus{outline:2px solid #cbd5c2;border-color:var(--accent)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:11px}.btn{border:0;border-radius:11px;padding:12px 15px;background:var(--accent);color:white;font-weight:700;font-size:14px}.btn.secondary{background:var(--accent2);color:var(--accent)}.btn.danger{background:#f6e8e5;color:var(--red)}.btn.full{width:100%}.muted{color:var(--muted)}.order{border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0;background:#fff}.order-top{display:flex;justify-content:space-between;gap:8px;align-items:start}.order-name{font-weight:750}.amount{font-weight:800;white-space:nowrap}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}.chip{font-size:11px;padding:5px 8px;border-radius:20px;background:#f0eee8;color:#716d63}.chip.paid{background:#e8f0e5;color:#4d6844}.chip.unpaid{background:#f7ece0;color:#98652b}.chip.sent{background:#e8edf3;color:#526a85}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px 10px}.empty{text-align:center;color:var(--muted);padding:28px 8px}.total-line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)}.total-line:last-child{border:0}.hint{font-size:12px;color:var(--muted);line-height:1.55}.menu-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.menu-row:last-child{border:0}
+</style>
+</head>
+<body>
+<header><h1>I wich U</h1><p>Sandwich Order · ระบบจัดการร้าน</p></header>
+<main>
+<nav class="tabs">
+<button class="active" data-tab="orders">ออเดอร์</button><button data-tab="summary">ยอดขาย</button><button data-tab="menus">จัดการเมนู</button>
+</nav>
+<section id="orders" class="panel active">
+<div class="section-title">เพิ่มออเดอร์ใหม่</div>
+<div class="card">
+<div class="field"><label>ชื่อผู้ซื้อ / ชื่อลูกค้า</label><input id="customer" placeholder="เช่น คุณแอน (ไม่บังคับ)"></div>
+<div class="grid2">
+<div class="field"><label>เลือกเมนู</label><select id="menuSelect"></select></div>
+<div class="field"><label>จำนวน</label><input id="qty" type="number" min="1" value="1" inputmode="numeric"></div>
+</div>
+<div class="grid2">
+<div class="field"><label>ราคาต่อชิ้น (บาท)</label><input id="price" type="number" min="0" value="35" inputmode="decimal"></div>
+<div class="field"><label>หมายเหตุ (ไม่บังคับ)</label><input id="note" placeholder="เช่น ไม่ใส่ซอส"></div>
+</div>
+<button class="btn full" id="addOrder">+ บันทึกออเดอร์</button>
+</div>
+<div class="section-title">รายการออเดอร์</div>
+<div class="grid2" style="margin-bottom:10px"><div><label>ค้นหาชื่อ / เมนู</label><input id="search" placeholder="พิมพ์เพื่อค้นหา"></div><div><label>กรองสถานะ</label><select id="filter"><option value="all">ทั้งหมด</option><option value="unpaid">ยังไม่จ่าย</option><option value="paid">จ่ายแล้ว</option><option value="unsent">ยังไม่ส่ง</option><option value="sent">ส่งแล้ว</option></select></div></div>
+<div id="orderList"></div>
+</section>
+<section id="summary" class="panel">
+<div class="section-title">สรุปยอดขาย</div>
+<div class="stats">
+<div class="card stat"><small>ยอดขายทั้งหมด</small><strong id="revenue">฿0</strong></div>
+<div class="card stat"><small>จำนวนออเดอร์</small><strong id="count">0</strong></div>
+<div class="card stat"><small>รับเงินแล้ว</small><strong id="paidTotal">฿0</strong></div>
+<div class="card stat"><small>ค้างชำระ</small><strong id="unpaidTotal">฿0</strong></div>
+</div>
+<div class="card"><div class="total-line"><span>จำนวนที่ส่งแล้ว</span><b id="sentCount">0</b></div><div class="total-line"><span>จำนวนที่ยังไม่ส่ง</span><b id="unsentCount">0</b></div></div>
+<p class="hint">ยอดขายคำนวณจากออเดอร์ทั้งหมดที่บันทึกไว้ในเครื่องนี้ หากล้างข้อมูลเว็บไซต์หรือเปลี่ยนเครื่อง ข้อมูลอาจหายได้ แนะนำให้ส่งออกข้อมูลสำรองเป็นระยะ</p>
+<button class="btn secondary full" id="export">ดาวน์โหลดข้อมูลสำรอง (CSV)</button>
+</section>
+<section id="menus" class="panel">
+<div class="section-title">จัดการเมนู</div>
+<div class="card">
+<div class="field"><label>ชื่อเมนูใหม่</label><input id="newMenu" placeholder="เช่น แซนด์วิชทูน่าสลัด"></div>
+<div class="grid2"><div class="field"><label>ราคา (บาท)</label><input id="newPrice" type="number" min="0" value="35"></div><div class="field" style="display:flex;align-items:end"><button class="btn full" id="addMenu">เพิ่มเมนู</button></div></div>
+</div>
+<div class="card" id="menuList"></div>
+<p class="hint">เมนูเริ่มต้น: ปูอัดสลัดไข่, ไส้กรอกสลัดไข่ และยำสาหร่ายปูอัดไข่กุ้ง ราคาเริ่มต้น 35 บาท สามารถแก้ไขหรือลบได้</p>
+</section>
+</main>
+<script>
+const KEY='iwichu_local_orders_v1', MKEY='iwichu_local_menus_v1';
+let menus=JSON.parse(localStorage.getItem(MKEY)||'null')||[
+{name:'ปูอัดสลัดไข่',price:35},{name:'ไส้กรอกสลัดไข่',price:35},{name:'ยำสาหร่ายปูอัดไข่กุ้ง',price:35}
+];
+let orders=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id), money=n=>'฿'+Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+function save(){localStorage.setItem(KEY,JSON.stringify(orders));localStorage.setItem(MKEY,JSON.stringify(menus));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderMenus(){
+$('menuSelect').innerHTML=menus.map((m,i)=>`<option value="${i}">${esc(m.name)} · ${money(m.price)}</option>`).join('');
+$('menuList').innerHTML=menus.map((m,i)=>`<div class="menu-row"><div><b>${esc(m.name)}</b><div class="muted" style="font-size:12px">${money(m.price)}</div></div><div class="actions"><button class="btn secondary" onclick="editMenu(${i})">แก้ไข</button><button class="btn danger" onclick="deleteMenu(${i})">ลบ</button></div></div>`).join('')||'<div class="empty">ยังไม่มีเมนู</div>';
+if(menus.length){$('price').value=menus[Math.max(0,Number($('menuSelect').value)||0)].price}
+}
+function renderOrders(){
+let q=$('search').value.toLowerCase(),f=$('filter').value;
+let arr=orders.filter(o=>(o.customer+' '+o.menu).toLowerCase().includes(q)&&(f==='all'||(f==='paid'&&o.paid)||(f==='unpaid'&&!o.paid)||(f==='sent'&&o.sent)||(f==='unsent'&&!o.sent)));
+$('orderList').innerHTML=arr.length?arr.slice().reverse().map(o=>`<article class="order"><div class="order-top"><div><div class="order-name">${esc(o.menu)}</div><div class="muted" style="font-size:12px">${esc(o.customer||'ไม่ระบุชื่อ')} · ${o.qty} ชิ้น</div></div><div class="amount">${money(o.total)}</div></div>${o.note?`<div class="muted" style="font-size:12px;margin-top:6px">หมายเหตุ: ${esc(o.note)}</div>`:''}<div class="chips"><span class="chip ${o.paid?'paid':'unpaid'}">${o.paid?'จ่ายแล้ว':'ยังไม่จ่าย'}</span><span class="chip ${o.sent?'sent':''}">${o.sent?'ส่งแล้ว':'ยังไม่ส่ง'}</span></div><div class="actions"><button class="btn secondary" onclick="togglePaid('${o.id}')">${o.paid?'ยกเลิกจ่าย':'รับชำระแล้ว'}</button><button class="btn secondary" onclick="toggleSent('${o.id}')">${o.sent?'ยกเลิกส่ง':'ทำเครื่องหมายส่งแล้ว'}</button><button class="btn danger" onclick="removeOrder('${o.id}')">ลบ</button></div></article>`).join(''):'<div class="card empty">ยังไม่มีออเดอร์ ลองเพิ่มรายการแรกได้เลยครับ</div>';
+}
+function renderSummary(){
+$('revenue').textContent=money(orders.reduce((s,o)=>s+o.total,0));$('count').textContent=orders.length;
+$('paidTotal').textContent=money(orders.filter(o=>o.paid).reduce((s,o)=>s+o.total,0));$('unpaidTotal').textContent=money(orders.filter(o=>!o.paid).reduce((s,o)=>s+o.total,0));
+$('sentCount').textContent=orders.filter(o=>o.sent).length+' ออเดอร์';$('unsentCount').textContent=orders.filter(o=>!o.sent).length+' ออเดอร์';
+}
+function render(){renderMenus();renderOrders();renderSummary()}
+$('menuSelect').addEventListener('change',()=>{$('price').value=menus[Number($('menuSelect').value)]?.price??35});
+$('addOrder').onclick=()=>{let i=Number($('menuSelect').value),m=menus[i],qty=Math.max(1,Number($('qty').value)||1),price=Math.max(0,Number($('price').value)||0);if(!m){alert('กรุณาเพิ่มเมนูก่อน');return}orders.push({id:Date.now().toString(),customer:$('customer').value.trim(),menu:m.name,qty,price,total:qty*price,note:$('note').value.trim(),paid:false,sent:false,created:new Date().toISOString()});$('customer').value='';$('qty').value=1;$('note').value='';save();alert('บันทึกออเดอร์แล้ว')};
+$('addMenu').onclick=()=>{let name=$('newMenu').value.trim(),price=Number($('newPrice').value);if(!name){alert('กรุณาใส่ชื่อเมนู');return}menus.push({name,price:Math.max(0,price||0)});$('newMenu').value='';save()};
+window.editMenu=i=>{let n=prompt('แก้ไขชื่อเมนู',menus[i].name);if(n===null)return;let p=prompt('แก้ไขราคา (บาท)',menus[i].price);if(p===null)return;if(n.trim()){menus[i]={name:n.trim(),price:Math.max(0,Number(p)||0)};save()}};
+window.deleteMenu=i=>{if(confirm('ลบเมนูนี้ใช่ไหม?')){menus.splice(i,1);save()}};
+window.togglePaid=id=>{let o=orders.find(x=>x.id===id);o.paid=!o.paid;save()};
+window.toggleSent=id=>{let o=orders.find(x=>x.id===id);o.sent=!o.sent;save()};
+window.removeOrder=id=>{if(confirm('ลบออเดอร์นี้ใช่ไหม?')){orders=orders.filter(x=>x.id!==id);save()}};
+$('search').oninput=renderOrders;$('filter').onchange=renderOrders;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
+$('export').onclick=()=>{let rows=[['ชื่อผู้ซื้อ','เมนู','จำนวน','ราคาต่อชิ้น','รวม','ชำระเงิน','จัดส่ง','หมายเหตุ'],...orders.map(o=>[o.customer,o.menu,o.qty,o.price,o.total,o.paid?'จ่ายแล้ว':'ยังไม่จ่าย',o.sent?'ส่งแล้ว':'ยังไม่ส่ง',o.note])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='I-wich-U-orders.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
