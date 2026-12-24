@@ -88,11 +88,31 @@ const money=n=>'฿'+Number(n||0).toLocaleString('th-TH');
 function save(){localStorage.setItem('iwu_menus',JSON.stringify(menus));localStorage.setItem('iwu_orders',JSON.stringify(orders));}
 function showTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));renderAll();}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
 function renderMenus(){
- const sel=document.getElementById('menuSelect');sel.innerHTML=menus.map(m=>`<option value="${m.id}">${esc(m.name)} — ${money(m.price)}</option>`).join('');
- document.getElementById('menuList').innerHTML=menus.map(m=>`<div class="menuitem"><div class="itemtop"><div><b>${esc(m.name)}</b><div class="muted">${m.base?'เมนูประจำ':'เมนูพิเศษ'}</div></div><span class="price">${money(m.price)}</span></div><div class="actions"><button class="secondary small" onclick="editMenu('${m.id}')">แก้ไข</button>${m.base?'':'<button class="danger small" onclick="deleteMenu(\\''+m.id+'\\')">ลบ</button>'}</div></div>`).join('')||'<div class="empty">ยังไม่มีเมนู</div>';
+ const sel=document.getElementById('menuSelect');
+ sel.innerHTML=menus.map(m=>
+  `<option value="${m.id}">${esc(m.name)} — ${money(m.price)}</option>`
+ ).join('');
+
+ document.getElementById('menuList').innerHTML=
+ menus.map(m=>`
+  <div class="menuitem">
+   <div class="itemtop">
+    <div>
+     <b>${esc(m.name)}</b>
+     <div class="muted">${m.base?'เมนูประจำ':'เมนูพิเศษ'}</div>
+    </div>
+    <span class="price">${money(m.price)}</span>
+   </div>
+   <div class="actions">
+    <button class="secondary small" onclick="editMenu('${m.id}')">แก้ไข</button>
+    ${m.base?'':`<button class="danger small" onclick="deleteMenu('${m.id}')">ลบ</button>`}
+   </div>
+  </div>
+ `).join('') || '<div class="empty">ยังไม่มีเมนู</div>';
 }
-function saveMenu(){let name=document.getElementById('menuName').value.trim(),price=Number(document.getElementById('menuPrice').value);if(!name||!price||price<1){alert('กรุณากรอกชื่อเมนูและราคาที่ถูกต้อง');return}if(editing){let m=menus.find(x=>x.id===editing);if(m){m.name=name;m.price=price}}else menus.push({id:'m'+Date.now(),name,price,base:false});resetMenuForm();save();renderAll();}
+{let name=document.getElementById('menuName').value.trim(),price=Number(document.getElementById('menuPrice').value);if(!name||!price||price<1){alert('กรุณากรอกชื่อเมนูและราคาที่ถูกต้อง');return}if(editing){let m=menus.find(x=>x.id===editing);if(m){m.name=name;m.price=price}}else menus.push({id:'m'+Date.now(),name,price,base:false});resetMenuForm();save();renderAll();}
 function editMenu(id){let m=menus.find(x=>x.id===id);if(!m)return;editing=id;document.getElementById('menuName').value=m.name;document.getElementById('menuPrice').value=m.price;document.getElementById('menuFormTitle').textContent='แก้ไขเมนู';document.getElementById('cancelEdit').classList.remove('hidden');window.scrollTo(0,0)}
 function resetMenuForm(){editing=null;document.getElementById('menuName').value='';document.getElementById('menuPrice').value='';document.getElementById('menuFormTitle').textContent='เพิ่มเมนูพิเศษ';document.getElementById('cancelEdit').classList.add('hidden')}
 function deleteMenu(id){if(!confirm('ต้องการลบเมนูนี้ใช่ไหม?'))return;menus=menus.filter(m=>m.id!==id);save();renderAll()}
