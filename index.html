@@ -1,131 +1,552 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f0e7">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="I wich U">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>I wich U – Sandwich Order</title>
+<title>I wich U - Sandwich Order</title>
 <style>
-:root{--bg:#f5f0e7;--paper:#fffdf8;--ink:#263b32;--muted:#788078;--line:#e8e0d3;--accent:#9b704b;--green:#426b54;--red:#a64f45;--gold:#b7833e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{padding:22px 18px 14px;display:flex;align-items:center;justify-content:space-between;max-width:760px;margin:auto}
-.brand{font-family:Georgia,serif;font-size:29px;font-weight:700;letter-spacing:.2px}.sub{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:3px}
-main{max-width:760px;margin:auto;padding:0 14px 32px}.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 13px;position:sticky;top:0;background:var(--bg);z-index:4}
-.tab{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:30px;padding:10px 15px;font-size:13px;white-space:nowrap}.tab.active{background:var(--ink);color:white;border-color:var(--ink)}
-h2{font-size:19px;margin:10px 0 13px}.muted{color:var(--muted);font-size:12px}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:6px}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0}
-label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px;font-size:16px;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}
-.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}
-button{border:0;border-radius:11px;padding:11px 14px;font-size:14px;background:var(--ink);color:#fff;cursor:pointer}.secondary{background:#eee7dc;color:var(--ink)}.danger{background:#f5e5e1;color:var(--red)}.success{background:#e4eee5;color:var(--green)}.small{font-size:12px;padding:8px 10px}
-.menuitem,.order{border-bottom:1px solid var(--line);padding:12px 0}.menuitem:last-child,.order:last-child{border:0}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:center}.price{font-weight:700;white-space:nowrap}
-.order-title{font-weight:650}.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#eee7dc;color:var(--ink);display:inline-block;margin:5px 4px 0 0}.pill.ok{background:#e4eee5;color:var(--green)}.pill.wait{background:#f6ead7;color:#93652d}
-.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.total{display:flex;justify-content:space-between;font-weight:700;font-size:18px;padding-top:12px}
-.hidden{display:none!important}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+:root {
+ --bg:#f5f0e7;--paper:#fffdf8;--ink:#263b32;
+ --muted:#788078;--line:#e8e0d3;--green:#426b54;
+ --red:#a64f45;--gold:#b7833e;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--ink);
+ font-family:Arial,"Noto Sans Thai",sans-serif;
+}
+header{
+ max-width:760px;margin:auto;padding:22px 18px;
+ display:flex;justify-content:space-between;align-items:center;
+}
+.brand{font-family:Georgia,serif;font-size:30px;font-weight:bold}
+.sub{font-size:10px;letter-spacing:2px;color:var(--muted)}
+main{max-width:760px;margin:auto;padding:0 14px 35px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:8px 0 14px;position:sticky;top:0;background:var(--bg);z-index:5}
+button{
+ border:0;border-radius:11px;padding:12px 15px;
+ font-size:14px;background:var(--ink);color:white;
+ cursor:pointer;touch-action:manipulation;
+}
+button:active{opacity:.7}
+.tab{white-space:nowrap;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.tab.active{background:var(--ink);color:white}
+.secondary{background:#eee7dc;color:var(--ink)}
+.success{background:#e4eee5;color:var(--green)}
+.danger{background:#f5e5e1;color:var(--red)}
+.small{font-size:12px;padding:8px 10px}
+h2{font-size:20px;margin:10px 0 14px}
+.panel,.stat{
+ background:var(--paper);border:1px solid var(--line);
+ border-radius:16px;padding:15px;margin:10px 0;
+}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:23px;margin-top:7px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input,select,textarea{
+ width:100%;padding:13px;border:1px solid var(--line);
+ border-radius:11px;background:white;font-size:16px;color:var(--ink);
+}
+.row{display:flex;gap:8px;align-items:end}
+.row>*{flex:1;min-width:0}
+.hidden{display:none!important}
+.muted{font-size:12px;color:var(--muted)}
+.menuitem,.order{padding:13px 0;border-bottom:1px solid var(--line)}
+.itemtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{font-weight:bold;white-space:nowrap}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;font-size:11px;margin:5px 4px 0 0;background:#eee7dc}
+.pill.ok{background:#e4eee5;color:var(--green)}
+.pill.wait{background:#f6ead7;color:#93652d}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:bold;margin-top:12px}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+.cartline{padding:9px 0;border-bottom:1px solid var(--line)}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:11px}
 @media(min-width:600px){.cards{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">I wich U</div><div class="sub">SANDWICH ORDER</div></div><div class="muted">จัดการร้านแซนด์วิช</div></header>
+
+<header>
+ <div>
+  <div class="brand">I wich U</div>
+  <div class="sub">SANDWICH ORDER</div>
+ </div>
+ <div class="muted">จัดการร้านแซนด์วิช</div>
+</header>
+
 <main>
 <nav class="tabs">
-<button class="tab active" data-tab="home">ภาพรวม</button>
-<button class="tab" data-tab="new">รับออเดอร์</button>
-<button class="tab" data-tab="orders">รายการสั่งซื้อ</button>
-<button class="tab" data-tab="menus">จัดการเมนู</button>
+ <button class="tab active" data-tab="home">ภาพรวม</button>
+ <button class="tab" data-tab="new">รับออเดอร์</button>
+ <button class="tab" data-tab="orders">รายการสั่งซื้อ</button>
+ <button class="tab" data-tab="menus">จัดการเมนู</button>
 </nav>
+
 <section id="home">
-<h2>ภาพรวมร้าน</h2>
-<div class="cards">
-<div class="stat"><small>ออเดอร์ทั้งหมด</small><strong id="sOrders">0</strong></div>
-<div class="stat"><small>ยอดขายรวม</small><strong id="sSales">฿0</strong></div>
-<div class="stat"><small>ยังไม่ชำระ</small><strong id="sUnpaid">฿0</strong></div>
-<div class="stat"><small>ยังไม่ส่ง</small><strong id="sUndelivered">0</strong></div>
-</div>
-<div class="panel"><div class="itemtop"><b>ออเดอร์ล่าสุด</b><button class="secondary small" onclick="showTab('orders')">ดูทั้งหมด</button></div><div id="recent"></div></div>
+ <h2>ภาพรวมร้าน</h2>
+ <div class="cards">
+  <div class="stat"><small>ออเดอร์ทั้งหมด</small><strong id="sOrders">0</strong></div>
+  <div class="stat"><small>ยอดขายรวม</small><strong id="sSales">฿0</strong></div>
+  <div class="stat"><small>ยังไม่ชำระ</small><strong id="sUnpaid">฿0</strong></div>
+  <div class="stat"><small>ยังไม่ส่ง</small><strong id="sUndelivered">0</strong></div>
+ </div>
+ <div class="panel">
+  <b>ออเดอร์ล่าสุด</b>
+  <div id="recent"></div>
+ </div>
 </section>
+
 <section id="new" class="hidden">
-<h2>รับออเดอร์ใหม่</h2>
-<div class="panel">
-<label>ชื่อลูกค้า</label><input id="customer" placeholder="ชื่อลูกค้า">
-<label>เลือกเมนู</label><select id="menuSelect"></select>
-<div class="row"><div><label>จำนวน</label><input id="qty" type="number" min="1" value="1"></div><div><label>หมายเหตุ</label><input id="note" placeholder="เช่น ไม่ใส่ผัก"></div></div>
-<button style="width:100%;margin-top:13px" onclick="addOrder()">บันทึกออเดอร์</button>
-<p class="muted">ราคาจะคำนวณตามเมนูและจำนวนโดยอัตโนมัติ</p>
-</div>
+ <h2>รับออเดอร์ใหม่</h2>
+ <div class="panel">
+  <label>ชื่อลูกค้า</label>
+  <input id="customer" placeholder="กรอกชื่อลูกค้า">
+
+  <label>เลือกเมนู</label>
+  <select id="menuSelect"></select>
+
+  <div class="row">
+   <div>
+    <label>จำนวน</label>
+    <input id="qty" type="number" min="1" value="1">
+   </div>
+   <button id="addCart" type="button">+ เพิ่มรายการ</button>
+  </div>
+
+  <div style="margin-top:15px"><b>รายการในออเดอร์</b></div>
+  <div id="cart"><div class="empty">ยังไม่มีรายการ</div></div>
+  <div class="total"><span>ยอดรวม</span><span id="cartTotal">฿0</span></div>
+
+  <label>หมายเหตุ</label>
+  <textarea id="note" rows="2" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+
+  <button id="saveOrder" style="width:100%;margin-top:15px">บันทึกออเดอร์</button>
+ </div>
 </section>
+
 <section id="orders" class="hidden">
-<h2>รายการสั่งซื้อ</h2>
-<input id="search" placeholder="ค้นหาชื่อลูกค้าหรือเมนู..." oninput="renderOrders()">
-<div class="row" style="margin-top:9px"><select id="filter" onchange="renderOrders()"><option value="all">ทุกสถานะ</option><option value="unpaid">ยังไม่จ่าย</option><option value="paid">จ่ายแล้ว</option><option value="undelivered">ยังไม่ส่ง</option><option value="delivered">ส่งแล้ว</option></select><button class="secondary" onclick="exportCSV()">ส่งออก CSV</button></div>
-<div class="panel" id="orderList"></div>
+ <h2>รายการสั่งซื้อ</h2>
+ <input id="search" placeholder="ค้นหาชื่อลูกค้าหรือเมนู...">
+ <div class="row" style="margin-top:10px">
+  <select id="filter">
+   <option value="all">ทุกสถานะ</option>
+   <option value="unpaid">ยังไม่จ่าย</option>
+   <option value="paid">จ่ายแล้ว</option>
+   <option value="undelivered">ยังไม่ส่ง</option>
+   <option value="delivered">ส่งแล้ว</option>
+  </select>
+  <button id="export" class="secondary">ส่งออก CSV</button>
+ </div>
+ <div class="panel" id="orderList"></div>
 </section>
+
 <section id="menus" class="hidden">
-<h2>จัดการเมนู</h2>
-<div class="panel">
-<b id="menuFormTitle">เพิ่มเมนูพิเศษ</b>
-<input id="menuName" placeholder="พิมพ์ชื่อเมนู" style="margin-top:10px">
-<div class="row"><input id="menuPrice" type="number" min="1" placeholder="ราคา (บาท)"><button onclick="saveMenu()">บันทึกเมนู</button></div>
-<button id="cancelEdit" class="secondary small hidden" onclick="resetMenuForm()" style="margin-top:8px">ยกเลิกแก้ไข</button>
-<p class="muted">เพิ่มเมนูพิเศษได้เอง แก้ไขราคา หรือ ลบเมนูที่ไม่ใช้ได้</p>
-</div>
-<div class="panel"><b>เมนูทั้งหมด</b><div id="menuList"></div></div>
+ <h2>จัดการเมนู</h2>
+ <div class="panel">
+  <b id="menuTitle">เพิ่มเมนูพิเศษ</b>
+  <label>ชื่อเมนู</label>
+  <input id="menuName" placeholder="พิมพ์ชื่อเมนู">
+  <label>ราคา (บาท)</label>
+  <input id="menuPrice" type="number" min="1" placeholder="เช่น 35">
+  <button id="saveMenu" style="width:100%;margin-top:12px">บันทึกเมนู</button>
+  <button id="cancelEdit" class="secondary hidden" style="width:100%;margin-top:8px">ยกเลิกแก้ไข</button>
+ </div>
+ <div class="panel">
+  <b>เมนูทั้งหมด</b>
+  <div id="menuList"></div>
+ </div>
 </section>
+
 <footer>ข้อมูลบันทึกไว้ในอุปกรณ์นี้ • I wich U</footer>
 </main>
+
 <script>
-const DEFAULT=[{id:'m1',name:'ปูอัดสลัดไข่',price:35,base:true},{id:'m2',name:'ไส้กรอกสลัดไข่',price:35,base:true},{id:'m3',name:'ยำสาหร่ายปูอัดไข่กุ้ง',price:35,base:true}];
-let menus=JSON.parse(localStorage.getItem('iwu_menus')||'null')||DEFAULT;
-let orders=JSON.parse(localStorage.getItem('iwu_orders')||'[]');
+"use strict";
+
+const DEFAULT_MENUS = [
+ {id:"m1",name:"ปูอัดสลัดไข่",price:35,base:true},
+ {id:"m2",name:"ไส้กรอกสลัดไข่",price:35,base:true},
+ {id:"m3",name:"ยำสาหร่ายปูอัดไข่กุ้ง",price:35,base:true}
+];
+
+function loadData(key,fallback){
+ try {
+  const value=localStorage.getItem(key);
+  return value===null?fallback:JSON.parse(value);
+ } catch(e) {
+  return fallback;
+ }
+}
+
+let menus=loadData("iwu_menus",DEFAULT_MENUS);
+let orders=loadData("iwu_orders",[]);
 let editing=null;
-const money=n=>'฿'+Number(n||0).toLocaleString('th-TH');
-function save(){localStorage.setItem('iwu_menus',JSON.stringify(menus));localStorage.setItem('iwu_orders',JSON.stringify(orders));}
-function showTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));renderAll();}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+let cart=[];
+
+if(!Array.isArray(menus))menus=DEFAULT_MENUS;
+if(!Array.isArray(orders))orders=[];
+
+function money(n){
+ return "฿"+Number(n||0).toLocaleString("th-TH");
+}
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function save(){
+ try{
+  localStorage.setItem("iwu_menus",JSON.stringify(menus));
+  localStorage.setItem("iwu_orders",JSON.stringify(orders));
+  return true;
+ }catch(e){
+  alert("บันทึกข้อมูลไม่สำเร็จ กรุณาตรวจสอบพื้นที่จัดเก็บของเบราว์เซอร์");
+  return false;
+ }
+}
+
+function makeId(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+
+function showTab(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll(".tab").forEach(b=>{
+  b.classList.toggle("active",b.dataset.tab===id);
+ });
+ renderAll();
+}
+
+document.querySelector(".tabs").addEventListener("click",e=>{
+ const b=e.target.closest("[data-tab]");
+ if(b)showTab(b.dataset.tab);
+});
 
 function renderMenus(){
- const sel=document.getElementById('menuSelect');
+ const sel=document.getElementById("menuSelect");
  sel.innerHTML=menus.map(m=>
-  `<option value="${m.id}">${esc(m.name)} — ${money(m.price)}</option>`
- ).join('');
+  `<option value="${esc(m.id)}">${esc(m.name)} — ${money(m.price)}</option>`
+ ).join("");
 
- document.getElementById('menuList').innerHTML=
- menus.map(m=>`
+ document.getElementById("menuList").innerHTML=menus.map(m=>`
   <div class="menuitem">
    <div class="itemtop">
     <div>
      <b>${esc(m.name)}</b>
-     <div class="muted">${m.base?'เมนูประจำ':'เมนูพิเศษ'}</div>
+     <div class="muted">${m.base?"เมนูประจำ":"เมนูพิเศษ"}</div>
     </div>
     <span class="price">${money(m.price)}</span>
    </div>
    <div class="actions">
-    <button class="secondary small" onclick="editMenu('${m.id}')">แก้ไข</button>
-    ${m.base?'':`<button class="danger small" onclick="deleteMenu('${m.id}')">ลบ</button>`}
+    <button class="secondary small" data-action="edit-menu" data-id="${esc(m.id)}">แก้ไข</button>
+    ${m.base?"":`<button class="danger small" data-action="delete-menu" data-id="${esc(m.id)}">ลบ</button>`}
    </div>
   </div>
- `).join('') || '<div class="empty">ยังไม่มีเมนู</div>';
+ `).join("")||'<div class="empty">ยังไม่มีเมนู</div>';
 }
-{let name=document.getElementById('menuName'){let name=document.getElementById('menuName').value.trim(),price=Number(document.getElementById('menuPrice').value);if(!name||!price||price<1){alert('กรุณากรอกชื่อเมนูและราคาที่ถูกต้อง');return}if(editing){let m=menus.find(x=>x.id===editing);if(m){m.name=name;m.price=price}}else menus.push({id:'m'+Date.now(),name,price,base:false});resetMenuForm();save();renderAll();}
-function editMenu(id){let m=menus.find(x=>x.id===id);if(!m)return;editing=id;document.getElementById('menuName').value=m.name;document.getElementById('menuPrice').value=m.price;document.getElementById('menuFormTitle').textContent='แก้ไขเมนู';document.getElementById('cancelEdit').classList.remove('hidden');window.scrollTo(0,0)}
-function resetMenuForm(){editing=null;document.getElementById('menuName').value='';document.getElementById('menuPrice').value='';document.getElementById('menuFormTitle').textContent='เพิ่มเมนูพิเศษ';document.getElementById('cancelEdit').classList.add('hidden')}
-function deleteMenu(id){if(!confirm('ต้องการลบเมนูนี้ใช่ไหม?'))return;menus=menus.filter(m=>m.id!==id);save();renderAll()}
-function addOrder(){let customer=document.getElementById('customer').value.trim(),m=menus.find(x=>x.id===document.getElementById('menuSelect').value),qty=Math.max(1,parseInt(document.getElementById('qty').value)||1),note=document.getElementById('note').value.trim();if(!customer){alert('กรุณากรอกชื่อลูกค้า');return}if(!m){alert('กรุณาเพิ่มเมนูก่อน');return}orders.unshift({id:Date.now(),customer,menu:m.name,price:m.price,qty,total:m.price*qty,note,paid:false,delivered:false,created:new Date().toISOString()});save();document.getElementById('customer').value='';document.getElementById('qty').value=1;document.getElementById('note').value='';showTab('orders');}
-function renderOrderCard(o){return `<div class="order"><div class="itemtop"><div class="order-title">${esc(o.customer)}</div><b>${money(o.total)}</b></div><div>${esc(o.menu)} × ${o.qty}</div>${o.note?`<div class="muted">หมายเหตุ: ${esc(o.note)}</div>`:''}<div><span class="pill ${o.paid?'ok':'wait'}">${o.paid?'จ่ายแล้ว':'ยังไม่จ่าย'}</span><span class="pill ${o.delivered?'ok':'wait'}">${o.delivered?'ส่งแล้ว':'ยังไม่ส่ง'}</span></div><div class="actions"><button class="success small" onclick="toggleOrder(${o.id},'paid')">${o.paid?'ยกเลิกจ่าย':'บันทึกว่าจ่ายแล้ว'}</button><button class="secondary small" onclick="toggleOrder(${o.id},'delivered')">${o.delivered?'ยกเลิกส่ง':'บันทึกว่าส่งแล้ว'}</button><button class="danger small" onclick="removeOrder(${o.id})">ลบ</button></div></div>`}
-function renderOrders(){let q=(document.getElementById('search')?.value||'').toLowerCase(),f=document.getElementById('filter')?.value||'all';let list=orders.filter(o=>(o.customer+' '+o.menu).toLowerCase().includes(q));if(f==='paid')list=list.filter(o=>o.paid);if(f==='unpaid')list=list.filter(o=>!o.paid);if(f==='delivered')list=list.filter(o=>o.delivered);if(f==='undelivered')list=list.filter(o=>!o.delivered);document.getElementById('orderList').innerHTML=list.map(renderOrderCard).join('')||'<div class="empty">ยังไม่มีรายการสั่งซื้อ</div>'}
-function toggleOrder(id,k){let o=orders.find(x=>x.id===id);if(o){o[k]=!o[k];save();renderAll()}}
-function removeOrder(id){if(confirm('ต้องการลบออเดอร์นี้ใช่ไหม?')){orders=orders.filter(x=>x.id!==id);save();renderAll()}}
-function renderHome(){document.getElementById('sOrders').textContent=orders.length;document.getElementById('sSales').textContent=money(orders.reduce((a,o)=>a+o.total,0));document.getElementById('sUnpaid').textContent=money(orders.filter(o=>!o.paid).reduce((a,o)=>a+o.total,0));document.getElementById('sUndelivered').textContent=orders.filter(o=>!o.delivered).length;document.getElementById('recent').innerHTML=orders.slice(0,4).map(renderOrderCard).join('')||'<div class="empty">ยังไม่มีออเดอร์ เริ่มรับรายการแรกได้เลย</div>'}
-function renderAll(){renderMenus();renderOrders();renderHome()}
-function exportCSV(){let rows=[['ลูกค้า','เมนู','ราคา','จำนวน','ยอดรวม','ชำระเงิน','จัดส่ง','หมายเหตุ'],...orders.map(o=>[o.customer,o.menu,o.price,o.qty,o.total,o.paid?'จ่ายแล้ว':'ยังไม่จ่าย',o.delivered?'ส่งแล้ว':'ยังไม่ส่ง',o.note||''])];let csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='I-wich-U-orders.csv';a.click();URL.revokeObjectURL(a.href)}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function resetMenuForm(){
+ editing=null;
+ document.getElementById("menuName").value="";
+ document.getElementById("menuPrice").value="";
+ document.getElementById("menuTitle").textContent="เพิ่มเมนูพิเศษ";
+ document.getElementById("saveMenu").textContent="บันทึกเมนู";
+ document.getElementById("cancelEdit").classList.add("hidden");
+}
+
+function saveMenu(){
+ const name=document.getElementById("menuName").value.trim();
+ const price=Number(document.getElementById("menuPrice").value);
+
+ if(!name||!Number.isFinite(price)||price<1){
+  alert("กรุณากรอกชื่อเมนูและราคาที่ถูกต้อง");
+  return;
+ }
+
+ if(editing){
+  const m=menus.find(x=>x.id===editing);
+  if(m){m.name=name;m.price=price;}
+ }else{
+  menus.push({id:makeId(),name,price,base:false});
+ }
+
+ if(!save())return;
+ resetMenuForm();
+ renderAll();
+ alert("บันทึกเมนูเรียบร้อย");
+}
+
+function editMenu(id){
+ const m=menus.find(x=>x.id===id);
+ if(!m)return;
+ editing=id;
+ document.getElementById("menuName").value=m.name;
+ document.getElementById("menuPrice").value=m.price;
+ document.getElementById("menuTitle").textContent="แก้ไขเมนู";
+ document.getElementById("saveMenu").textContent="บันทึกการแก้ไข";
+ document.getElementById("cancelEdit").classList.remove("hidden");
+ window.scrollTo(0,0);
+}
+
+function deleteMenu(id){
+ const m=menus.find(x=>x.id===id);
+ if(!m||m.base)return;
+ if(!confirm("ต้องการลบเมนู "+m.name+" ใช่ไหม?"))return;
+ menus=menus.filter(x=>x.id!==id);
+ save();
+ renderAll();
+}
+
+document.getElementById("saveMenu").addEventListener("click",saveMenu);
+document.getElementById("cancelEdit").addEventListener("click",resetMenuForm);
+
+document.getElementById("menuList").addEventListener("click",e=>{
+ const b=e.target.closest("[data-action]");
+ if(!b)return;
+ const id=b.dataset.id;
+ if(b.dataset.action==="edit-menu")editMenu(id);
+ if(b.dataset.action==="delete-menu")deleteMenu(id);
+});
+
+function addCart(){
+ const id=document.getElementById("menuSelect").value;
+ const m=menus.find(x=>x.id===id);
+ const qty=Math.max(1,parseInt(document.getElementById("qty").value,10)||1);
+
+ if(!m){alert("กรุณาเลือกเมนู");return;}
+
+ const existing=cart.find(x=>x.menuId===m.id);
+ if(existing)existing.qty+=qty;
+ else cart.push({menuId:m.id,name:m.name,price:Number(m.price),qty});
+
+ document.getElementById("qty").value=1;
+ renderCart();
+}
+
+function renderCart(){
+ const box=document.getElementById("cart");
+ box.innerHTML=cart.map((item,i)=>`
+  <div class="cartline">
+   <div class="itemtop">
+    <div><b>${esc(item.name)}</b><div class="muted">${money(item.price)} × ${item.qty}</div></div>
+    <b>${money(item.price*item.qty)}</b>
+   </div>
+   <div class="actions">
+    <button class="secondary small" data-cart="minus" data-index="${i}">−</button>
+    <button class="secondary small" data-cart="plus" data-index="${i}">+</button>
+    <button class="danger small" data-cart="remove" data-index="${i}">ลบ</button>
+   </div>
+  </div>
+ `).join("")||'<div class="empty">ยังไม่มีรายการ</div>';
+
+ document.getElementById("cartTotal").textContent=money(
+  cart.reduce((sum,x)=>sum+x.price*x.qty,0)
+ );
+}
+
+document.getElementById("addCart").addEventListener("click",addCart);
+
+document.getElementById("cart").addEventListener("click",e=>{
+ const b=e.target.closest("[data-cart]");
+ if(!b)return;
+ const i=Number(b.dataset.index);
+ const item=cart[i];
+ if(!item)return;
+
+ if(b.dataset.cart==="plus")item.qty++;
+ if(b.dataset.cart==="minus")item.qty--;
+ if(b.dataset.cart==="remove"||item.qty<1)cart.splice(i,1);
+ renderCart();
+});
+
+function addOrder(){
+ const customer=document.getElementById("customer").value.trim();
+ const note=document.getElementById("note").value.trim();
+
+ if(!customer){alert("กรุณากรอกชื่อลูกค้า");return;}
+ if(!cart.length){alert("กรุณาเพิ่มรายการสินค้า");return;}
+
+ const total=cart.reduce((sum,x)=>sum+x.price*x.qty,0);
+
+ const order={
+  id:Date.now(),
+  customer,
+  items:cart.map(x=>({...x})),
+  menu:cart.map(x=>x.name).join(", "),
+  price:total,
+  qty:cart.reduce((sum,x)=>sum+x.qty,0),
+  total,
+  note,
+  paid:false,
+  delivered:false,
+  created:new Date().toISOString()
+ };
+
+ orders.unshift(order);
+ if(!save())return;
+
+ cart=[];
+ document.getElementById("customer").value="";
+ document.getElementById("note").value="";
+ renderCart();
+ alert("บันทึกออเดอร์เรียบร้อย");
+ showTab("orders");
+}
+
+document.getElementById("saveOrder").addEventListener("click",addOrder);
+
+function orderItems(o){
+ if(Array.isArray(o.items)){
+  return o.items.map(x=>`${esc(x.name)} × ${x.qty}`).join("<br>");
+ }
+ return `${esc(o.menu||"")} × ${o.qty||1}`;
+}
+
+function renderOrderCard(o){
+ return `
+ <div class="order">
+  <div class="itemtop">
+   <div class="order-title">${esc(o.customer)}</div>
+   <b>${money(o.total)}</b>
+  </div>
+  <div style="margin-top:7px">${orderItems(o)}</div>
+  ${o.note?`<div class="muted" style="margin-top:6px">หมายเหตุ: ${esc(o.note)}</div>`:""}
+  <div>
+   <span class="pill ${o.paid?"ok":"wait"}">${o.paid?"จ่ายแล้ว":"ยังไม่จ่าย"}</span>
+   <span class="pill ${o.delivered?"ok":"wait"}">${o.delivered?"ส่งแล้ว":"ยังไม่ส่ง"}</span>
+  </div>
+  <div class="actions">
+   <button class="success small" data-order="paid" data-id="${o.id}">${o.paid?"ยกเลิกจ่าย":"จ่ายแล้ว"}</button>
+   <button class="secondary small" data-order="delivered" data-id="${o.id}">${o.delivered?"ยกเลิกส่ง":"ส่งแล้ว"}</button>
+   <button class="danger small" data-order="delete" data-id="${o.id}">ลบ</button>
+  </div>
+ </div>`;
+}
+
+function renderOrders(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const f=document.getElementById("filter").value;
+
+ let list=orders.filter(o=>
+  (o.customer+" "+(o.menu||"")+" "+(o.note||"")).toLowerCase().includes(q)
+ );
+
+ if(f==="paid")list=list.filter(o=>o.paid);
+ if(f==="unpaid")list=list.filter(o=>!o.paid);
+ if(f==="delivered")list=list.filter(o=>o.delivered);
+ if(f==="undelivered")list=list.filter(o=>!o.delivered);
+
+ document.getElementById("orderList").innerHTML=
+ list.map(renderOrderCard).join("")||
+ '<div class="empty">ไม่พบรายการสั่งซื้อ</div>';
+}
+
+document.getElementById("search").addEventListener("input",renderOrders);
+document.getElementById("filter").addEventListener("change",renderOrders);
+
+document.getElementById("orderList").addEventListener("click",e=>{
+ const b=e.target.closest("[data-order]");
+ if(!b)return;
+ const id=Number(b.dataset.id);
+ const o=orders.find(x=>x.id===id);
+ if(!o)return;
+
+ if(b.dataset.order==="paid")o.paid=!o.paid;
+ if(b.dataset.order==="delivered")o.delivered=!o.delivered;
+
+ if(b.dataset.order==="delete"){
+  if(!confirm("ต้องการลบออเดอร์นี้ใช่ไหม?"))return;
+  orders=orders.filter(x=>x.id!==id);
+ }
+ save();
+ renderAll();
+});
+
+function renderHome(){
+ document.getElementById("sOrders").textContent=orders.length;
+ document.getElementById("sSales").textContent=money(
+  orders.reduce((a,o)=>a+Number(o.total||0),0)
+ );
+ document.getElementById("sUnpaid").textContent=money(
+  orders.filter(o=>!o.paid).reduce((a,o)=>a+Number(o.total||0),0)
+ );
+ document.getElementById("sUndelivered").textContent=
+  orders.filter(o=>!o.delivered).length;
+
+ document.getElementById("recent").innerHTML=
+  orders.slice(0,4).map(renderOrderCard).join("")||
+  '<div class="empty">ยังไม่มีออเดอร์</div>';
+}
+
+function renderAll(){
+ renderMenus();
+ renderCart();
+ renderOrders();
+ renderHome();
+}
+
+document.getElementById("recent").addEventListener("click",e=>{
+ const b=e.target.closest("[data-order]");
+ if(!b)return;
+ const id=Number(b.dataset.id);
+ const o=orders.find(x=>x.id===id);
+ if(!o)return;
+ if(b.dataset.order==="paid")o.paid=!o.paid;
+ if(b.dataset.order==="delivered")o.delivered=!o.delivered;
+ if(b.dataset.order==="delete"){
+  if(!confirm("ต้องการลบออเดอร์นี้ใช่ไหม?"))return;
+  orders=orders.filter(x=>x.id!==id);
+ }
+ save();
+ renderAll();
+});
+
+function exportCSV(){
+ const rows=[["ลูกค้า","เมนู","ราคา","จำนวน","ยอดรวม","ชำระเงิน","จัดส่ง","หมายเหตุ","วันที่"]];
+ orders.forEach(o=>{
+  rows.push([
+   o.customer,
+   o.menu||"",
+   o.price||o.total,
+   o.qty||1,
+   o.total,
+   o.paid?"จ่ายแล้ว":"ยังไม่จ่าย",
+   o.delivered?"ส่งแล้ว":"ยังไม่ส่ง",
+   o.note||"",
+   o.created||""
+  ]);
+ });
+
+ const csv="\uFEFF"+rows.map(row=>
+  row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")
+ ).join("\r\n");
+
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="I-wich-U-orders.csv";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+document.getElementById("export").addEventListener("click",exportCSV);
+
 renderAll();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+// ป้องกันเว็บไซต์ใช้ Service Worker เก่าที่อาจแสดงหน้าเดิม
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.getRegistrations().then(regs=>{
+  regs.forEach(reg=>reg.unregister());
+ }).catch(()=>{});
+}
 </script>
-</body></html>
+</body>
+</html>
