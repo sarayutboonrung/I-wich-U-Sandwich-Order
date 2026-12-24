@@ -112,7 +112,7 @@ function renderMenus(){
   </div>
  `).join('') || '<div class="empty">ยังไม่มีเมนู</div>';
 }
-{let name=document.getElementById('menuName').value.trim(),price=Number(document.getElementById('menuPrice').value);if(!name||!price||price<1){alert('กรุณากรอกชื่อเมนูและราคาที่ถูกต้อง');return}if(editing){let m=menus.find(x=>x.id===editing);if(m){m.name=name;m.price=price}}else menus.push({id:'m'+Date.now(),name,price,base:false});resetMenuForm();save();renderAll();}
+{let name=document.getElementById('menuName'){let name=document.getElementById('menuName').value.trim(),price=Number(document.getElementById('menuPrice').value);if(!name||!price||price<1){alert('กรุณากรอกชื่อเมนูและราคาที่ถูกต้อง');return}if(editing){let m=menus.find(x=>x.id===editing);if(m){m.name=name;m.price=price}}else menus.push({id:'m'+Date.now(),name,price,base:false});resetMenuForm();save();renderAll();}
 function editMenu(id){let m=menus.find(x=>x.id===id);if(!m)return;editing=id;document.getElementById('menuName').value=m.name;document.getElementById('menuPrice').value=m.price;document.getElementById('menuFormTitle').textContent='แก้ไขเมนู';document.getElementById('cancelEdit').classList.remove('hidden');window.scrollTo(0,0)}
 function resetMenuForm(){editing=null;document.getElementById('menuName').value='';document.getElementById('menuPrice').value='';document.getElementById('menuFormTitle').textContent='เพิ่มเมนูพิเศษ';document.getElementById('cancelEdit').classList.add('hidden')}
 function deleteMenu(id){if(!confirm('ต้องการลบเมนูนี้ใช่ไหม?'))return;menus=menus.filter(m=>m.id!==id);save();renderAll()}
